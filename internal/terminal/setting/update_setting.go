@@ -107,7 +107,7 @@ func (m SettingModel) updateCreateConfig(key string) (SettingModel, tea.Cmd) {
 			m.timeIdx = (m.timeIdx + 1) % len(middleware.TimePresets)
 		}
 	case "enter":
-		if m.fieldIdx < 3 {
+		if m.fieldIdx < 2 {
 			m.fieldIdx++
 			return m, nil
 		}
