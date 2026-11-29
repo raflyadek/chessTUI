@@ -1938,7 +1938,6 @@ func (gs *GameState) currentState() *GameState {
 }
 
 func (gs *GameState) HistoryMoveHelper(move string, board [8][8]string) string {
-
 	fromCol := int(move[0] - 'a')
 	fromRow := 8 - int(move[1]-'0')
 	toCol := int(move[2] - 'a')

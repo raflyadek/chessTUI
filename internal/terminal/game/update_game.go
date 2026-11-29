@@ -60,7 +60,10 @@ func (m GameModel) Update(msg tea.Msg) (GameModel, tea.Cmd) {
 					m.err = "Match ended: opponent disconnected"
 					return m, nil
 				}
-				if err := m.room.SubmitMove(m.mySide, move); err != nil {
+				//history
+				history := m.state.HistoryMoveHelper(move, m.board)
+				m.historyMove = append(m.historyMove, history)
+				if err := m.room.SubmitMove(m.mySide, move, history); err != nil {
 					m.err = err.Error()
 					return m, nil
 				}

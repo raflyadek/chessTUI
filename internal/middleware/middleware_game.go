@@ -195,7 +195,7 @@ func (r *Room) Leave(p *Player) {
 	}
 }
 
-func (r *Room) SubmitMove(playerSide Side, move string) error {
+func (r *Room) SubmitMove(playerSide Side, move, history string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -212,7 +212,7 @@ func (r *Room) SubmitMove(playerSide Side, move string) error {
 	}
 
 	r.Board = nextBoard
-	r.History = append(r.History, move)
+	r.History = append(r.History, history)
 	if r.Turn == SideWhite {
 		r.Turn = SideBlack
 	} else {
