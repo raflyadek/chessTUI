@@ -111,11 +111,11 @@ func (m GameModel) Update(msg tea.Msg) (GameModel, tea.Cmd) {
 		// 		return m, tickCmd
 		// 	}
 
-		if msg.ID == m.whiteTimer.ID() && m.player == whitePlayer {
-			m.whiteTimer, cmd = m.whiteTimer.Update(msg)
-		} else if msg.ID == m.blackTimer.ID() && m.player == blackPlayer {
-			m.blackTimer, cmd = m.blackTimer.Update(msg)
-		} // cmd = tea.Batch(whiteCmd, blackCmd)
+		// if msg.ID == m.whiteTimer.ID() && m.player == whitePlayer {
+		// 	m.whiteTimer, cmd = m.whiteTimer.Update(msg)
+		// } else if msg.ID == m.blackTimer.ID() && m.player == blackPlayer {
+		// 	m.blackTimer, cmd = m.blackTimer.Update(msg)
+		// } // cmd = tea.Batch(whiteCmd, blackCmd)
 	case clockTickMsg:
 		if m.opponentOut || m.state.IsTimeOut {
 			return m, nil
