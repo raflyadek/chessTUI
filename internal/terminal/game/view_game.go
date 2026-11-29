@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"charm.land/lipgloss/v2"
 	"github.com/raflyadek/chessTUI/internal/terminal/style"
@@ -22,6 +23,7 @@ func (m GameModel) View() string {
 		m.blackTimerRender(),
 		boardWidth,
 	)
+
 	whiteTimer := m.clockRender(
 		whitePlayer,
 		m.whiteTimerRender(),
@@ -190,14 +192,11 @@ func (m GameModel) footerRender(boardWidth int) string {
 
 // render clock
 func (m GameModel) blackTimerRender() string {
-
-	s := m.blackTimer.View()
-	return s
+	return formatClock(m.blackTime)
 }
 
 func (m GameModel) whiteTimerRender() string {
-	s := m.whiteTimer.View()
-	return s
+	return formatClock(m.whiteTime)
 }
 
 // render move input
@@ -489,4 +488,14 @@ func clamp(v, lo, hi int) int {
 		return hi
 	}
 	return v
+}
+
+func formatClock(d time.Duration) string {
+	if d < 0 {
+		d = 0
+	}
+	totalSec := int(d.Seconds())
+	mins := totalSec / 60
+	secs := totalSec % 60
+	return fmt.Sprintf("%02d:%02d", mins, secs)
 }

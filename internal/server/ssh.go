@@ -67,7 +67,7 @@ func (h *SSHHost) Start() error {
 				}
 				return friend.InitBoardOnlyModel(room, guest, assigned, room.TimeFormat, room.Board), nil
 			}),
-			logging.Middleware(),
+			// logging.Middleware(),
 		),
 		wish.WithIdleTimeout(1*time.Hour),
 	)

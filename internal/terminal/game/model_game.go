@@ -36,20 +36,24 @@ type GameModel struct {
 	// Add these fields to your existing GameModel struct:
 	room        *middleware.Room
 	player2     *middleware.Player
+	whiteTime   time.Duration
+	blackTime   time.Duration
 	mySide      middleware.Side
 	currentTurn middleware.Side
 	online      bool
 	opponentOut bool
 }
 
+type clockTickMsg time.Time
+
 func (m GameModel) Init() tea.Cmd {
+	tickCmd := tea.Tick(time.Second, func(t time.Time) tea.Msg { return clockTickMsg(t) })
 	if m.online && m.player2 != nil {
 		return tea.Batch(
-			m.whiteTimer.Init(),
-			waitForRoomEvent(m.player2.Events),
+			tickCmd, waitForRoomEvent(m.player2.Events),
 		)
 	}
-	return m.whiteTimer.Init()
+	return tickCmd
 }
 func waitForRoomEvent(ch <-chan tea.Msg) tea.Cmd {
 	return func() tea.Msg {
@@ -63,12 +67,16 @@ func InitGameModel() GameModel {
 	input.SetWidth(30)
 	input.Focus()
 	state := engine.NewGameState()
+	// tf := middleware.TimeFormat{}
 	return GameModel{
-		board:      state.InitBoard(),
-		state:      state,
-		whiteTimer: timer.New(defaultTime),
-		blackTimer: timer.New(defaultTime),
-		moveInput:  input,
+		board: state.InitBoard(),
+		state: state,
+		// whiteTimer: timer.New(defaultTime),
+		// blackTimer: timer.New(defaultTime),
+		whiteTime: defaultTime,
+		blackTime: defaultTime,
+		// whiteTime: ,
+		moveInput: input,
 	}
 }
 
@@ -77,6 +85,7 @@ func InitOnlineGameModel(
 	room *middleware.Room,
 	player *middleware.Player,
 	assigned middleware.Side,
+	// turn middleware.Side,
 	tf middleware.TimeFormat,
 	board [8][8]string,
 ) GameModel {
@@ -84,10 +93,15 @@ func InitOnlineGameModel(
 	m.room = room
 	m.player2 = player
 	m.mySide = assigned
+	// if turn == "" {
+	// 	turn = middleware.SideWhite
+	// }
 	m.currentTurn = middleware.SideWhite
 	m.online = true
 	m.board = board
 	m.flipped = (assigned == middleware.SideBlack) // Auto-flip for Black!
+	m.whiteTime = tf.Initial
+	m.blackTime = tf.Initial
 
 	// Set clocks from the room's chosen TimeFormat
 	if tf.Initial > 0 {

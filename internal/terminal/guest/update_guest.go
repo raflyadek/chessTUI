@@ -8,6 +8,11 @@ import (
 func (m BoardOnlyModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// If GameModel emits BackToMenu on LAN, quit the guest session instead of opening the menu.
 	if _, ok := msg.(game.BackToMenu); ok {
+		m.game.LeaveRoom()
+		return m, tea.Quit
+	}
+	if _, ok := msg.(tea.QuitMsg); ok {
+		m.game.LeaveRoom()
 		return m, tea.Quit
 	}
 	var cmd tea.Cmd
