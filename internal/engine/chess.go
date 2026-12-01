@@ -207,6 +207,9 @@ func PlayGame(state *GameState, board [8][8]string) error {
 		//wait input
 		from, to := piecesMove()
 		flag, err := state.legalMove(from, to, board, state.MoveCounter)
+		// move := from + to
+		// history := state.HistoryMoveHelper(move, board)
+		// fmt.Printf("history: %s", history)
 
 		if flag == true {
 			board = state.applyMove(board, from, to)
@@ -298,7 +301,7 @@ func PlayGame(state *GameState, board [8][8]string) error {
 	return nil
 }
 
-func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]string, error) {
+func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]string, string, error) {
 
 	//map for fen, so player undo it just reference to this map
 	fenMap := make(map[int]string)
@@ -320,7 +323,7 @@ func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]stri
 	//wait input
 	// from, to, err1 := piecesMoveTui(move)
 	if len(move) != 4 {
-		return board, fmt.Errorf("invalid move")
+		return board, "", fmt.Errorf("invalid move")
 	}
 	from := move[0:2]
 	to := move[2:4]
@@ -353,7 +356,7 @@ func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]stri
 		// moveCounter++
 		state.MoveCounter++
 	} else {
-		return board, err
+		return board, "", err
 		// fmt.Println()
 	}
 
@@ -425,7 +428,9 @@ func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]stri
 		// fmt.Println("Stalemate, its draw")
 		// break
 	}
-	return board, nil
+	//History
+	history := state.HistoryMoveHelper(move, board)
+	return board, history, nil
 }
 
 /*

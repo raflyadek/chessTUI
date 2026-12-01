@@ -61,9 +61,9 @@ func (m GameModel) Update(msg tea.Msg) (GameModel, tea.Cmd) {
 					return m, nil
 				}
 				//history
-				history := m.state.HistoryMoveHelper(move, m.board)
-				m.historyMove = append(m.historyMove, history)
-				if err := m.room.SubmitMove(m.mySide, move, history); err != nil {
+				// history := m.state.HistoryMoveHelper(move, m.board)
+				// m.historyMove = append(m.historyMove, history)
+				if err := m.room.SubmitMove(m.mySide, move); err != nil {
 					m.err = err.Error()
 					return m, nil
 				}
@@ -73,14 +73,14 @@ func (m GameModel) Update(msg tea.Msg) (GameModel, tea.Cmd) {
 			}
 
 			// local play path
-			board, err := m.state.PlayGameTUI(m.board, move)
+			board, history, err := m.state.PlayGameTUI(m.board, move)
 			if err != nil {
 				m.err = err.Error()
 				m.moveInput.Reset()
 				return m, nil
 			}
 			//add history
-			history := m.state.HistoryMoveHelper(move, m.board)
+			// history := m.state.HistoryMoveHelper(move, m.board)
 			m.historyMove = append(m.historyMove, history)
 			// if m.state.IsCheckMate {
 			// 	m.checkmatee = "checkmateee"
@@ -173,7 +173,7 @@ func (m *GameModel) GetBoard() [8][8]string {
 	return m.state.InitBoard()
 }
 
-func (m *GameModel) GetPlayGame() func([8][8]string, string) ([8][8]string, error) {
+func (m *GameModel) GetPlayGame() func([8][8]string, string) ([8][8]string, string, error) {
 	return m.state.PlayGameTUI
 }
 

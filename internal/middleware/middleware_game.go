@@ -68,7 +68,7 @@ type Room struct {
 	Board      [8][8]string
 	History    []string
 	// ApplyMove wraps your engine's `state.PlayGameTUI(board, move)`
-	ApplyMove func(board [8][8]string, move string) ([8][8]string, error)
+	ApplyMove func(board [8][8]string, move string) ([8][8]string, string, error)
 }
 
 type Lobby struct {
@@ -87,7 +87,7 @@ func (l *Lobby) CreateRoom(
 	preferredSide Side,
 	tf TimeFormat,
 	initialBoard [8][8]string,
-	newApplyFn func([8][8]string, string) ([8][8]string, error),
+	newApplyFn func([8][8]string, string) ([8][8]string, string, error),
 ) (*Room, *Player) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -195,7 +195,7 @@ func (r *Room) Leave(p *Player) {
 	}
 }
 
-func (r *Room) SubmitMove(playerSide Side, move, history string) error {
+func (r *Room) SubmitMove(playerSide Side, move string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -206,7 +206,7 @@ func (r *Room) SubmitMove(playerSide Side, move, history string) error {
 		return errors.New("not your turn")
 	}
 
-	nextBoard, err := r.ApplyMove(r.Board, move)
+	nextBoard, history, err := r.ApplyMove(r.Board, move)
 	if err != nil {
 		return err
 	}
