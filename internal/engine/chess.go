@@ -364,7 +364,8 @@ func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]stri
 	fenMap[state.MoveCounter] = fen
 
 	stateMap[state.MoveCounter] = state.currentState()
-	if state.IsCheckMate == true {
+	if state.IsCheckMate {
+		// return board, fmt.Errorf("CHECKMATE")
 		// fmt.Printf("fen: %v\n", fenMap)
 		// fmt.Printf("%s win!\n", player)
 		// choice, err := afterCheckMate()
@@ -1951,9 +1952,18 @@ func (gs *GameState) HistoryMoveHelper(move string, board [8][8]string) string {
 
 	pieceLocation := board[fromRow][fromCol]
 	pieceDestination := board[toRow][toCol]
+	if gs.IsCheckMate {
+		destination = "CHECKMATE"
+		return destination
+	}
+
+	if gs.IsCheck {
+		destination = "CHECK"
+		return destination
+	}
 	//checkmate & eat
 	if gs.IsCheckMate && pieceDestination != "" {
-		if pieceDestination == "p" || pieceDestination == "P" {
+		if pieceLocation == "p" || pieceLocation == "P" {
 			destination = move[0:1] + "x" + destination + "#"
 			return destination
 		} else {
@@ -1964,7 +1974,7 @@ func (gs *GameState) HistoryMoveHelper(move string, board [8][8]string) string {
 
 	//checkmate not eat
 	if gs.IsCheckMate && pieceDestination == "" {
-		if pieceDestination == "p" || pieceDestination == "P" {
+		if pieceLocation == "p" || pieceLocation == "P" {
 			destination = move[0:1] + destination + "#"
 			return destination
 		} else {

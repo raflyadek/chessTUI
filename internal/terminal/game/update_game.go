@@ -67,6 +67,12 @@ func (m GameModel) Update(msg tea.Msg) (GameModel, tea.Cmd) {
 					m.err = err.Error()
 					return m, nil
 				}
+				//checkmate
+				if m.state.IsCheckMate {
+					m.err = "White won!"
+					return m, nil
+				}
+				// m.historyMove = append(m.historyMove, history)
 				m.err = ""
 				// cmd = m.switchPlayer()
 				return m, cmd
