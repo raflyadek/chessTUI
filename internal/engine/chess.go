@@ -201,31 +201,6 @@ func PlayGame(state *GameState, board [8][8]string) error {
 			just create another function that return [8][8]string and use that as a new board
 		*/
 
-		fmt.Printf("Its %s move\n", player)
-		fmt.Printf("IsCheck: %v\n", state.IsCheck)
-		fmt.Printf("IsCheckMate: %v\n", state.IsCheckMate)
-		//wait input
-		from, to := piecesMove()
-		flag, err := state.legalMove(from, to, board, state.MoveCounter)
-		// move := from + to
-		// history := state.HistoryMoveHelper(move, board)
-		// fmt.Printf("history: %s", history)
-
-		if flag == true {
-			board = state.applyMove(board, from, to)
-			// add counter if only the move is legal counter for move
-			// MoveCounter++
-			state.MoveCounter++
-		} else {
-			fmt.Printf("error: %s\n", err)
-			fmt.Println()
-		}
-
-		fen := printFen(board)
-		fenMap[state.MoveCounter] = fen
-
-		// state
-		stateMap[state.MoveCounter] = state.currentState()
 		if state.IsCheckMate == true {
 			fmt.Printf("fen: %v\n", fenMap)
 			fmt.Printf("%s win!\n", player)
@@ -297,6 +272,31 @@ func PlayGame(state *GameState, board [8][8]string) error {
 			fmt.Println("Stalemate, its draw")
 			break
 		}
+		fmt.Printf("Its %s move\n", player)
+		fmt.Printf("IsCheck: %v\n", state.IsCheck)
+		fmt.Printf("IsCheckMate: %v\n", state.IsCheckMate)
+		//wait input
+		from, to := piecesMove()
+		flag, err := state.legalMove(from, to, board, state.MoveCounter)
+
+		move := from + to
+		history := state.HistoryMoveHelper(move, board)
+		fmt.Printf("history: %s\n", history)
+		if flag == true {
+			board = state.applyMove(board, from, to)
+			// add counter if only the move is legal counter for move
+			// MoveCounter++
+			state.MoveCounter++
+		} else {
+			fmt.Printf("error: %s\n", err)
+			fmt.Println()
+		}
+
+		fen := printFen(board)
+		fenMap[state.MoveCounter] = fen
+
+		// state
+		stateMap[state.MoveCounter] = state.currentState()
 	}
 	return nil
 }
@@ -328,6 +328,9 @@ func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]stri
 	from := move[0:2]
 	to := move[2:4]
 	flag, err := state.legalMove(from, to, board, state.MoveCounter)
+
+	//History
+	history := state.HistoryMoveHelper(move, board)
 	// if err1 != nil {
 	// 	flag = false
 	// }
@@ -429,8 +432,6 @@ func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]stri
 		// fmt.Println("Stalemate, its draw")
 		// break
 	}
-	//History
-	history := state.HistoryMoveHelper(move, board)
 	return board, history, nil
 }
 
@@ -1952,15 +1953,17 @@ func (gs *GameState) HistoryMoveHelper(move string, board [8][8]string) string {
 
 	pieceLocation := board[fromRow][fromCol]
 	pieceDestination := board[toRow][toCol]
-	if gs.IsCheckMate {
-		destination = "CHECKMATE"
-		return destination
-	}
-
-	if gs.IsCheck {
-		destination = "CHECK"
-		return destination
-	}
+	fmt.Println("piece location: ", pieceLocation)
+	fmt.Println("piece destination: ", pieceDestination)
+	// if gs.IsCheckMate {
+	// 	destination = "CHECKMATE"
+	// 	return destination
+	// }
+	//
+	// if gs.IsCheck {
+	// 	destination = "CHECK"
+	// 	return destination
+	// }
 	//checkmate & eat
 	if gs.IsCheckMate && pieceDestination != "" {
 		if pieceLocation == "p" || pieceLocation == "P" {
