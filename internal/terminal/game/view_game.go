@@ -217,7 +217,8 @@ func (m GameModel) CheckmateRender() string {
 	boxStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		Background(style.Black).
-		BorderForeground(style.AccentHighlights.GetBackground()).
+		BorderForeground(style.Black).
+		// BorderForeground(style.AccentHighlights.GetBackground()).
 		Padding(1, 2).
 		Width(boxWidth).
 		Align(lipgloss.Center)
