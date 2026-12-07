@@ -67,6 +67,16 @@ func (m GameModel) View() string {
 		lipgloss.Left,
 		main,
 	)
+	// checkmate := m.CheckmateRender()
+	// if m.state.IsCheckMate {
+	// 	fmt.Println("HERE CHECKMATEEE")
+	// 	m.err = "CHECKMAETEARJELKARJK"
+	// 	content = lipgloss.JoinVertical(
+	// 		lipgloss.Left,
+	// 		main,
+	// 		checkmate,
+	// 	)
+	// }
 
 	return lipgloss.Place(
 		m.width,
@@ -202,6 +212,13 @@ func (m GameModel) whiteTimerRender() string {
 // render move input
 func (m GameModel) InputRender() string {
 	return m.moveInput.View()
+}
+
+// render checkmate screen/overlap the game
+func (m GameModel) CheckmateRender() string {
+	content := style.PanelStyle.Background(style.Black).Render("Game Over")
+
+	return content
 }
 
 // render history

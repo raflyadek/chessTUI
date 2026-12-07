@@ -1953,8 +1953,8 @@ func (gs *GameState) HistoryMoveHelper(move string, board [8][8]string) string {
 
 	pieceLocation := board[fromRow][fromCol]
 	pieceDestination := board[toRow][toCol]
-	fmt.Println("piece location: ", pieceLocation)
-	fmt.Println("piece destination: ", pieceDestination)
+	// fmt.Println("piece location: ", pieceLocation)
+	// fmt.Println("piece destination: ", pieceDestination)
 	// if gs.IsCheckMate {
 	// 	destination = "CHECKMATE"
 	// 	return destination
