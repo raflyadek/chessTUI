@@ -301,7 +301,7 @@ func PlayGame(state *GameState, board [8][8]string) error {
 	return nil
 }
 
-func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]string, string, error) {
+func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]string, string, error, bool) {
 
 	//map for fen, so player undo it just reference to this map
 	fenMap := make(map[int]string)
@@ -323,7 +323,7 @@ func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]stri
 	//wait input
 	// from, to, err1 := piecesMoveTui(move)
 	if len(move) != 4 {
-		return board, "", fmt.Errorf("invalid move")
+		return board, "", fmt.Errorf("invalid move"), false
 	}
 	from := move[0:2]
 	to := move[2:4]
@@ -359,7 +359,7 @@ func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]stri
 		// moveCounter++
 		state.MoveCounter++
 	} else {
-		return board, "", err
+		return board, "", err, false
 		// fmt.Println()
 	}
 
@@ -368,71 +368,74 @@ func (state *GameState) PlayGameTUI(board [8][8]string, move string) ([8][8]stri
 
 	stateMap[state.MoveCounter] = state.currentState()
 	if state.IsCheckMate {
-		// return board, fmt.Errorf("CHECKMATE")
-		// fmt.Printf("fen: %v\n", fenMap)
-		// fmt.Printf("%s win!\n", player)
-		// choice, err := afterCheckMate()
-		// if err != nil {
-		// 	for {
-		// 		// fmt.Println(err)
-		// 		choice, err = afterCheckMate()
-		// 		if err == nil {
-		// 			break
-		// 		}
-		// 	}
-		// }
-		// if strings.ToLower(choice) == "e" {
-		// 	// fmt.Println("play again next time!")
-		// 	// break
-		// } else if strings.ToLower(choice) == "p" {
-		// 	//reset board and all state
-		// 	board = InitBoard()
-		// 	state = NewGameState()
-		// 	// continue
-		// } else if strings.ToLower(choice) == "u" {
-		// 	n, err := afterChoiceU()
-		// 	if err != nil {
-		// 		for {
-		// 			if err != nil {
-		//
-		// 				fmt.Println(err)
-		// 			}
-		// 			n, err = afterChoiceU()
-		// 			fen, found := fenMap[n]
-		// 			if !found {
-		// 				// fmt.Println("not a valid position/move")
-		// 				fen, found = fenMap[n]
-		// 			}
-		// 			//and we should delete the remaining map move when
-		// 			board = fenToBoard(fen)
-		// 			if err == nil && found {
-		// 				break
-		// 			}
-		// 		}
-		// 	}
-		// 	//state should be map to a move position also
-		// 	valState, found := stateMap[n]
-		// 	if !found {
-		// 		// fmt.Println()
-		// 		// fmt.Println("not a valid position/move")
-		// 	}
-		// 	state = valState
-		// 	// continue
-		// }
-		// } else if strings.ToLower(choice) == "u" {
-		// 	//position move
-		// 	board =
-		// }
-		//choice == "u" for undo then just choose fenMap[state.moveCounter-1] and state.MoveCounter -= 1 and show the board
-		//so create a function for reverse the fen back to [8][8]string and use that board as a board = newUndoBoard
-		//and reset the state for isCehckMate = false only the rest is still i think? but for the castle i think we can create a new state
-		//to save when the castle become false, and turn to true if state.MoveCounter < castleMoveCounter and the same for enpassant,
+
+		return board, history, nil, true
 	}
-	if state.isStaleMate == true {
-		// fmt.Println("Stalemate, its draw")
-		// break
-	}
-	return board, history, nil
+	// return board, fmt.Errorf("CHECKMATE")
+	// fmt.Printf("fen: %v\n", fenMap)
+	// fmt.Printf("%s win!\n", player)
+	// choice, err := afterCheckMate()
+	// if err != nil {
+	// 	for {
+	// 		// fmt.Println(err)
+	// 		choice, err = afterCheckMate()
+	// 		if err == nil {
+	// 			break
+	// 		}
+	// 	}
+	// }
+	// if strings.ToLower(choice) == "e" {
+	// 	// fmt.Println("play again next time!")
+	// 	// break
+	// } else if strings.ToLower(choice) == "p" {
+	// 	//reset board and all state
+	// 	board = InitBoard()
+	// 	state = NewGameState()
+	// 	// continue
+	// } else if strings.ToLower(choice) == "u" {
+	// 	n, err := afterChoiceU()
+	// 	if err != nil {
+	// 		for {
+	// 			if err != nil {
+	//
+	// 				fmt.Println(err)
+	// 			}
+	// 			n, err = afterChoiceU()
+	// 			fen, found := fenMap[n]
+	// 			if !found {
+	// 				// fmt.Println("not a valid position/move")
+	// 				fen, found = fenMap[n]
+	// 			}
+	// 			//and we should delete the remaining map move when
+	// 			board = fenToBoard(fen)
+	// 			if err == nil && found {
+	// 				break
+	// 			}
+	// 		}
+	// 	}
+	// 	//state should be map to a move position also
+	// 	valState, found := stateMap[n]
+	// 	if !found {
+	// 		// fmt.Println()
+	// 		// fmt.Println("not a valid position/move")
+	// 	}
+	// 	state = valState
+	// 	// continue
+	// }
+	// } else if strings.ToLower(choice) == "u" {
+	// 	//position move
+	// 	board =
+	// }
+	//choice == "u" for undo then just choose fenMap[state.moveCounter-1] and state.MoveCounter -= 1 and show the board
+	//so create a function for reverse the fen back to [8][8]string and use that board as a board = newUndoBoard
+	//and reset the state for isCehckMate = false only the rest is still i think? but for the castle i think we can create a new state
+	//to save when the castle become false, and turn to true if state.MoveCounter < castleMoveCounter and the same for enpassant,
+	// }
+	// if state.isStaleMate == true {
+	// 	// fmt.Println("Stalemate, its draw")
+	// 	// break
+	// }
+	return board, history, nil, false
 }
 
 /*

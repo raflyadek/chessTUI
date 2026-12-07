@@ -67,24 +67,18 @@ func (m GameModel) View() string {
 		lipgloss.Left,
 		main,
 	)
-	// checkmate := m.CheckmateRender()
-	// if m.state.IsCheckMate {
-	// 	fmt.Println("HERE CHECKMATEEE")
-	// 	m.err = "CHECKMAETEARJELKARJK"
-	// 	content = lipgloss.JoinVertical(
-	// 		lipgloss.Left,
-	// 		main,
-	// 		checkmate,
-	// 	)
-	// }
 
-	return lipgloss.Place(
+	base := lipgloss.Place(
 		m.width,
 		m.height,
 		lipgloss.Center,
 		lipgloss.Center,
 		content,
 	)
+	if m.state != nil && m.state.IsCheckMate {
+		return overlayCenter(base, m.CheckmateRender(), m.width, m.height)
+	}
+	return base
 }
 
 // render board
@@ -216,9 +210,38 @@ func (m GameModel) InputRender() string {
 
 // render checkmate screen/overlap the game
 func (m GameModel) CheckmateRender() string {
-	content := style.PanelStyle.Background(style.Black).Render("Game Over")
+	boxWidth := max(32, min(48, m.width-4))
+	if m.width <= 0 {
+		boxWidth = 38
+	}
+	boxStyle := lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		Background(style.Black).
+		BorderForeground(style.AccentHighlights.GetBackground()).
+		Padding(1, 2).
+		Width(boxWidth).
+		Align(lipgloss.Center)
 
-	return content
+	titleStyle := style.SectionTitleStyle.Background(style.Black)
+	title := titleStyle.Render("CHECKMATE")
+	optionStyle := lipgloss.NewStyle().Background(style.Black)
+	noteStyle := style.SecondaryStyle.Background(style.Black)
+
+	options := strings.Join([]string{
+		optionStyle.Render("[r] Review (coming soon)"),
+		optionStyle.Render("[p] Rematch (coming soon)"),
+		optionStyle.Render("[q] Quit / Menu"),
+	}, "\n")
+	body := title + "\n\n" + options
+	if m.err != "" {
+		body += "\n\n" + noteStyle.Render(m.err)
+	}
+	rendered := boxStyle.Render(body)
+	lines := strings.Split(rendered, "\n")
+	for i, line := range lines {
+		lines[i] = line + "\x1b[0m"
+	}
+	return strings.Join(lines, "\n")
 }
 
 // render history
@@ -515,4 +538,91 @@ func formatClock(d time.Duration) string {
 	mins := totalSec / 60
 	secs := totalSec % 60
 	return fmt.Sprintf("%02d:%02d", mins, secs)
+}
+
+func overlayCenter(base, modal string, width, height int) string {
+	baseLines := strings.Split(base, "\n")
+	modalLines := strings.Split(modal, "\n")
+
+	if len(baseLines) == 0 || len(modalLines) == 0 {
+		return base
+	}
+
+	if width <= 0 {
+		width = lipgloss.Width(baseLines[0])
+	}
+	if height <= 0 {
+		height = len(baseLines)
+	}
+
+	modalWidth := lipgloss.Width(modal)
+	modalHeight := len(modalLines)
+
+	startRow := max(0, (height-modalHeight)/2)
+	startCol := max(0, (width-modalWidth)/2)
+
+	for i, mLine := range modalLines {
+		rowIdx := startRow + i
+		if rowIdx >= len(baseLines) {
+			break
+		}
+
+		bgLine := baseLines[rowIdx]
+		bgWidth := lipgloss.Width(bgLine)
+		if bgWidth < width {
+			bgLine += strings.Repeat(" ", width-bgWidth)
+		}
+
+		left := cutANSI(bgLine, 0, startCol) + "\x1b[0m"
+		right := cutANSI(bgLine, startCol+modalWidth, width)
+		mLineWidth := lipgloss.Width(mLine)
+		if mLineWidth < modalWidth {
+			mLine = strings.TrimSuffix(mLine, "\x1b[0m") +
+				strings.Repeat(" ", modalWidth-mLineWidth) +
+				"\x1b[0m"
+		}
+
+		baseLines[rowIdx] = left + mLine + right
+	}
+
+	return strings.Join(baseLines, "\n")
+}
+
+func cutANSI(s string, startCol, endCol int) string {
+	if startCol >= endCol || endCol <= 0 {
+		return ""
+	}
+
+	var out strings.Builder
+	col := 0
+	inEscape := false
+
+	for _, r := range s {
+		if r == '\x1b' {
+			inEscape = true
+			if col >= startCol && col < endCol {
+				out.WriteRune(r)
+			}
+			continue
+		}
+		if inEscape {
+			if col >= startCol && col < endCol {
+				out.WriteRune(r)
+			}
+			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') {
+				inEscape = false
+			}
+			continue
+		}
+
+		if col >= startCol && col < endCol {
+			out.WriteRune(r)
+		}
+		col++
+		if col >= endCol {
+			break
+		}
+	}
+
+	return out.String()
 }

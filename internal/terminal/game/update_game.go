@@ -20,6 +20,9 @@ func (m GameModel) Update(msg tea.Msg) (GameModel, tea.Cmd) {
 		m.historyMove = msg.History
 		m.err = ""
 
+		if m.state != nil && msg.IsCheckMate {
+			m.state.IsCheckMate = true
+		}
 		//timer
 		// var timerCmd tea.Cmd
 		if msg.Next == middleware.SideBlack {
@@ -38,6 +41,26 @@ func (m GameModel) Update(msg tea.Msg) (GameModel, tea.Cmd) {
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
+		if m.state != nil && m.state.IsCheckMate {
+			switch msg.String() {
+			case "q", "esc":
+				m.LeaveRoom()
+				return m, func() tea.Msg {
+					return BackToMenu{}
+				}
+			case "ctrl+c":
+				m.LeaveRoom()
+				return m, tea.Quit
+			case "r":
+				m.err = "Review mode (redo/undo) coming soon"
+				return m, nil
+			case "p":
+				m.err = "Rematch mode coming soon"
+				return m, nil
+			default:
+				return m, nil
+			}
+		}
 		switch msg.String() {
 		case "ctrl+c":
 			m.LeaveRoom()
@@ -79,8 +102,12 @@ func (m GameModel) Update(msg tea.Msg) (GameModel, tea.Cmd) {
 			}
 
 			// local play path
-			board, history, err := m.state.PlayGameTUI(m.board, move)
+			board, history, err, checkmate := m.state.PlayGameTUI(m.board, move)
+			if checkmate {
+				m.state.IsCheckMate = true
+			}
 			if err != nil {
+				// m.state.IsCheckMate = true
 				m.err = err.Error()
 				m.moveInput.Reset()
 				return m, nil
@@ -126,7 +153,7 @@ func (m GameModel) Update(msg tea.Msg) (GameModel, tea.Cmd) {
 		// 	m.blackTimer, cmd = m.blackTimer.Update(msg)
 		// } // cmd = tea.Batch(whiteCmd, blackCmd)
 	case clockTickMsg:
-		if m.opponentOut || m.state.IsTimeOut {
+		if m.opponentOut || m.state.IsTimeOut || m.state.IsCheckMate {
 			return m, nil
 		}
 		if m.currentTurn == middleware.SideBlack {
@@ -179,7 +206,7 @@ func (m *GameModel) GetBoard() [8][8]string {
 	return m.state.InitBoard()
 }
 
-func (m *GameModel) GetPlayGame() func([8][8]string, string) ([8][8]string, string, error) {
+func (m *GameModel) GetPlayGame() func([8][8]string, string) ([8][8]string, string, error, bool) {
 	return m.state.PlayGameTUI
 }
 

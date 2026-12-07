@@ -44,7 +44,7 @@ type SettingModel struct {
 	playerName   string
 	sshPort      int
 	initialBoard [8][8]string
-	applyMoveFn  func([8][8]string, string) ([8][8]string, string, error)
+	applyMoveFn  func([8][8]string, string) ([8][8]string, string, error, bool)
 
 	// Cursor & selections
 	actionIdx   int // 0 = Create Room(local), 1 = Create Room(Online), 2 = Join Room
@@ -66,7 +66,7 @@ func InitSettingModel(
 	playerName string,
 	sshPort int,
 	initialBoard [8][8]string,
-	applyFn func([8][8]string, string) ([8][8]string, string, error),
+	applyFn func([8][8]string, string) ([8][8]string, string, error, bool),
 ) SettingModel {
 	ti := textinput.New()
 	ti.Placeholder = "e.g. 5UJ8S"

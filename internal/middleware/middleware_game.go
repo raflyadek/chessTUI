@@ -42,10 +42,11 @@ type MatchStartedMsg struct {
 }
 
 type MoveUpdatedMsg struct {
-	Board   [8][8]string
-	Move    string
-	Next    Side
-	History []string
+	Board       [8][8]string
+	Move        string
+	Next        Side
+	History     []string
+	IsCheckMate bool
 }
 
 type OpponentDisconnectedMsg struct{}
@@ -68,7 +69,7 @@ type Room struct {
 	Board      [8][8]string
 	History    []string
 	// ApplyMove wraps your engine's `state.PlayGameTUI(board, move)`
-	ApplyMove func(board [8][8]string, move string) ([8][8]string, string, error)
+	ApplyMove func(board [8][8]string, move string) ([8][8]string, string, error, bool)
 }
 
 type Lobby struct {
@@ -87,7 +88,7 @@ func (l *Lobby) CreateRoom(
 	preferredSide Side,
 	tf TimeFormat,
 	initialBoard [8][8]string,
-	newApplyFn func([8][8]string, string) ([8][8]string, string, error),
+	newApplyFn func([8][8]string, string) ([8][8]string, string, error, bool),
 ) (*Room, *Player) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -206,7 +207,7 @@ func (r *Room) SubmitMove(playerSide Side, move string) error {
 		return errors.New("not your turn")
 	}
 
-	nextBoard, history, err := r.ApplyMove(r.Board, move)
+	nextBoard, history, err, checkmate := r.ApplyMove(r.Board, move)
 	if err != nil {
 		return err
 	}
@@ -220,10 +221,11 @@ func (r *Room) SubmitMove(playerSide Side, move string) error {
 	}
 
 	msg := MoveUpdatedMsg{
-		Board:   r.Board,
-		Move:    move,
-		Next:    r.Turn,
-		History: append([]string(nil), r.History...),
+		Board:       r.Board,
+		Move:        move,
+		Next:        r.Turn,
+		History:     append([]string(nil), r.History...),
+		IsCheckMate: checkmate,
 	}
 
 	if r.White != nil {
